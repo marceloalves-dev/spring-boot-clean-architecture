@@ -4,6 +4,7 @@
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-brightgreen)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
 ![Maven](https://img.shields.io/badge/Maven-multi--module-red)
+![OpenAPI](https://img.shields.io/badge/OpenAPI-Swagger%20UI-85EA2D)
 ![Tests](https://img.shields.io/badge/tests-JUnit5%20%2B%20Testcontainers-success)
 
 A product management REST API built with **Java 21** and **Spring Boot 3**, structured with **Clean / Hexagonal Architecture (Ports & Adapters)** across four independent Maven modules. The goal is a small but realistic codebase that takes the dependency rule seriously: the domain knows nothing about frameworks, persistence, or HTTP.
@@ -62,6 +63,7 @@ The domain is testable without a Spring context, and the persistence technology 
 - **Bean Validation** on request bodies, surfaced as `422` with a list of field errors.
 - **Centralized error handling** with `@RestControllerAdvice` mapping domain/application exceptions to proper HTTP statuses via `ProblemDetail`.
 - **Versioned schema** with Flyway migrations.
+- **Interactive API docs** — OpenAPI 3 + Swagger UI (springdoc), auto-generated from the controllers.
 - **Unit + integration tests** — domain and use cases with Mockito; repository against a real PostgreSQL via Testcontainers.
 
 ---
@@ -117,6 +119,11 @@ mvn verify    # adds integration tests (Testcontainers; requires Docker running)
 ---
 
 ## API reference
+
+Once the app is running, the full API is documented and explorable at:
+
+- **Swagger UI** — http://localhost:8080/swagger-ui.html
+- **OpenAPI JSON** — http://localhost:8080/v3/api-docs
 
 Base path: `/api/v1/products`
 
@@ -180,7 +187,6 @@ A few choices that go beyond a textbook CRUD:
 
 - Authentication & authorization (Spring Security + JWT)
 - Additional list filters (by name, created date) and sorting options
-- OpenAPI / Swagger UI documentation
 - CI pipeline (GitHub Actions running `mvn verify`)
 
 ---
