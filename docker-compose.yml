@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: clean-arch-postgres
+    environment:
+      POSTGRES_DB: cleanarch
+      POSTGRES_USER: cleanarch
+      POSTGRES_PASSWORD: cleanarch
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cleanarch -d cleanarch"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:

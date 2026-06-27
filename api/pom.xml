@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.example</groupId>
+        <artifactId>clean-architecture</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>api</artifactId>
+    <name>api</name>
+    <description>Camada web - controllers REST (modulo executavel)</description>
+
+    <dependencies>
+        <!-- COMPILE: api enxerga so os ports de entrada da application -->
+        <dependency>
+            <groupId>com.example</groupId>
+            <artifactId>application</artifactId>
+        </dependency>
+
+        <!-- RUNTIME: infra entra so na execucao, pra o Spring achar os *RepositoryImpl.
+             Como e 'runtime', o codigo do api NAO consegue importar classes da infra. -->
+        <dependency>
+            <groupId>com.example</groupId>
+            <artifactId>infrastructure</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Web: @RestController, ResponseEntity, servidor embutido (Tomcat) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- Bean Validation: @Valid, @NotBlank, @Positive nos DTOs de request -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- So o modulo `api` e executavel. Este plugin:
+                 - da o goal `mvn spring-boot:run` (sobe a aplicacao);
+                 - repackage: gera o "fat jar" executavel (com Tomcat embutido) no `package`.
+                 Versao gerenciada pelo spring-boot-starter-parent. -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
