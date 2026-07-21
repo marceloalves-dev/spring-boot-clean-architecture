@@ -22,7 +22,6 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(MockitoExtension.class)
 @DisplayName("CreateProductUseCaseImpl")
 class CreateProductUseCaseImplTest {
-
     @Mock
     ProductRepository repository;
 
@@ -33,7 +32,7 @@ class CreateProductUseCaseImplTest {
     @DisplayName("persists the product and returns the result when command is valid")
     void persistsAndReturnsResult() {
         var command = new CreateProductCommand("Notebook", Money.of(4999.99));
-        // o save devolve o proprio Product que recebeu (simula o "salvou e retornou")
+
         given(repository.save(any(Product.class))).willAnswer(invocation -> invocation.getArgument(0));
 
         var result = useCase.execute(command);

@@ -57,6 +57,7 @@ The domain is testable without a Spring context, and the persistence technology 
 ## Features
 
 - **Full CRUD** for products over a clean REST API (`/api/v1/products`).
+- **JWT authentication** with public registration/login endpoints, BCrypt password hashing and stateless protection for product routes.
 - **Soft delete + revive** — deleting flips an `active` flag instead of removing the row; creating a product whose name belongs to a soft-deleted row revives that row instead of failing (see [Design decisions](#design-decisions)).
 - **Pagination + price filtering** — `GET` supports `minPrice` / `maxPrice` ranges and page/size, with a server-side cap of 50 items per page to protect memory.
 - **Uniqueness, defended in depth** — a duplicate-name check in the use case (friendly `409`) backed by a database `UNIQUE` constraint (the real guarantee, race-proof).
@@ -64,7 +65,7 @@ The domain is testable without a Spring context, and the persistence technology 
 - **Centralized error handling** with `@RestControllerAdvice` mapping domain/application exceptions to proper HTTP statuses via `ProblemDetail`.
 - **Versioned schema** with Flyway migrations.
 - **Interactive API docs** — OpenAPI 3 + Swagger UI (springdoc), auto-generated from the controllers.
-- **Unit + integration tests** — domain and use cases with Mockito; repository against a real PostgreSQL via Testcontainers.
+- **Unit + integration tests** — domain, authentication use cases and JWT with JUnit/Mockito; security rules with MockMvc; repository against a real PostgreSQL via Testcontainers.
 
 ---
 
@@ -72,16 +73,16 @@ The domain is testable without a Spring context, and the persistence technology 
 
 ```
 .
-├── domain/                     # zero external dependencies (not even Spring)
+├── domain/
 │   └── entity, valueobject, exception
-├── application/                # depends on: domain
+├── application/
 │   └── usecase, port/in, port/out, dto, exception
-├── infrastructure/             # depends on: application, domain
+├── infrastructure/
 │   └── persistence (entity, repository, mapper), db/migration
-├── api/                        # depends on: application (runtime: infrastructure)
+├── api/
 │   └── controller, dto, mapper, exception, CleanArchitectureApplication
-├── docker-compose.yml          # local PostgreSQL
-└── pom.xml                     # parent reactor
+├── docker-compose.yml
+└── pom.xml
 ```
 
 ---
@@ -97,13 +98,10 @@ The domain is testable without a Spring context, and the persistence technology 
 ### Run
 
 ```bash
-# 1. Start PostgreSQL (localhost:5433, db/user/pass = cleanarch)
 docker compose up -d
 
-# 2. Run the API (http://localhost:8080)
 mvn spring-boot:run -pl api
 
-# 3. Stop the database when done (data is kept in a volume)
 docker compose down
 ```
 
@@ -112,8 +110,8 @@ On startup, Flyway applies the migrations and Hibernate validates that the entit
 ### Tests
 
 ```bash
-mvn test      # unit tests — fast, no Docker
-mvn verify    # adds integration tests (Testcontainers; requires Docker running)
+mvn test
+mvn verify
 ```
 
 ---
@@ -125,7 +123,14 @@ Once the app is running, the full API is documented and explorable at:
 - **Swagger UI** — http://localhost:8080/swagger-ui.html
 - **OpenAPI JSON** — http://localhost:8080/v3/api-docs
 
-Base path: `/api/v1/products`
+Authentication base path: `/api/v1/auth`
+
+| Method | Path | Description | Success | Errors |
+|---|---|---|---|---|
+| `POST` | `/register` | Register a user | `201` | `409` duplicate email, `422` validation |
+| `POST` | `/login` | Authenticate and issue a JWT | `200` | `401` invalid credentials, `422` validation |
+
+Products base path: `/api/v1/products`. All product routes require `Authorization: Bearer <access-token>`.
 
 | Method | Path | Description | Success | Errors |
 |---|---|---|---|---|
@@ -140,24 +145,29 @@ Base path: `/api/v1/products`
 ### Examples
 
 ```bash
-# Create
+curl -X POST http://localhost:8080/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"strongpass123"}'
+
+curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"strongpass123"}'
+
 curl -X POST http://localhost:8080/api/v1/products \
+  -H "Authorization: Bearer <access-token>" \
   -H "Content-Type: application/json" \
   -d '{"name":"Notebook Dell","price":4999.90}'
-# 201 -> {"id":"...","name":"Notebook Dell","price":4999.90,"active":true}
 
-# List, filtered and paginated
-curl "http://localhost:8080/api/v1/products?minPrice=100&maxPrice=1000&page=0&size=20"
-# 200 -> {"content":[...],"page":0,"size":20,"totalElements":2,"totalPages":1}
+curl "http://localhost:8080/api/v1/products?minPrice=100&maxPrice=1000&page=0&size=20" \
+  -H "Authorization: Bearer <access-token>"
 
-# Update
 curl -X PUT http://localhost:8080/api/v1/products/{id} \
+  -H "Authorization: Bearer <access-token>" \
   -H "Content-Type: application/json" \
   -d '{"name":"Notebook Dell XPS","price":5999.90}'
 
-# Soft delete
-curl -X DELETE http://localhost:8080/api/v1/products/{id}
-# 204 No Content
+curl -X DELETE http://localhost:8080/api/v1/products/{id} \
+  -H "Authorization: Bearer <access-token>"
 ```
 
 Validation error (`422`) is returned as `ProblemDetail`:
@@ -185,7 +195,6 @@ A few choices that go beyond a textbook CRUD:
 
 ## Roadmap
 
-- Authentication & authorization (Spring Security + JWT)
 - Additional list filters (by name, created date) and sorting options
 - CI pipeline (GitHub Actions running `mvn verify`)
 

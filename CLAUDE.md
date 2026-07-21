@@ -14,41 +14,41 @@
 
 ```
 project-root/
-├── pom.xml                        # parent pom — gerencia dependências dos módulos
+├── pom.xml
 │
-├── domain/                        # zero dependências externas (nem Spring)
+├── domain/
 │   └── src/main/java/com/example/domain/
-│       ├── entity/                # Entidades de domínio (POJO puro, sem @Entity JPA)
-│       ├── valueobject/           # Value objects imutáveis (records)
-│       ├── repository/            # Interfaces de repositório (contratos)
-│       ├── service/               # Domain services (regra de negócio pura)
-│       └── exception/             # Exceções de domínio (DomainException, etc.)
+│       ├── entity/
+│       ├── valueobject/
+│       ├── repository/
+│       ├── service/
+│       └── exception/
 │
-├── application/                   # Depende de: domain
+├── application/
 │   └── src/main/java/com/example/application/
-│       ├── usecase/               # Um arquivo por use case (CreateProduct, FindProduct...)
+│       ├── usecase/
 │       ├── port/
-│       │   ├── in/                # Input ports — interfaces que a API chama
-│       │   └── out/               # Output ports — interfaces que Infra implementa
-│       └── dto/                   # Command/Query objects (records)
+│       │   ├── in/
+│       │   └── out/
+│       └── dto/
 │
-├── infrastructure/                # Depende de: domain, application
+├── infrastructure/
 │   └── src/main/java/com/example/infrastructure/
 │       ├── persistence/
-│       │   ├── entity/            # Entidades JPA (@Entity) — mapeadas do domínio
-│       │   ├── repository/        # Implementações JPA dos repositórios do domínio
-│       │   └── mapper/            # Domínio ↔ JPA entity
-│       ├── security/              # Filtros JWT, UserDetailsService
-│       ├── config/                # Beans de infra (DataSource, etc.)
-│       └── migration/             # Flyway — resources em db/migration/
+│       │   ├── entity/
+│       │   ├── repository/
+│       │   └── mapper/
+│       ├── security/
+│       ├── config/
+│       └── migration/
 │
-└── api/                           # Depende de: application (nunca domain ou infra diretamente)
+└── api/
     └── src/main/java/com/example/api/
-        ├── controller/            # @RestController — chama input ports
-        ├── dto/                   # Request/Response records HTTP
-        ├── mapper/                # DTO HTTP ↔ Command/Query da application
-        ├── exception/             # @RestControllerAdvice — mapeia exceções de domínio
-        └── config/                # SecurityConfig, SwaggerConfig, etc.
+        ├── controller/
+        ├── dto/
+        ├── mapper/
+        ├── exception/
+        └── config/
 ```
 
 ### Regra de dependência
@@ -79,7 +79,6 @@ infrastructure → application → domain
 
 ### Domain entity (puro, sem JPA)
 ```java
-// domain/entity/Product.java
 public class Product {
     private final ProductId id;
     private String name;
@@ -89,13 +88,11 @@ public class Product {
         if (name == null || name.isBlank()) throw new DomainException("Name is required");
         return new Product(ProductId.generate(), name, price);
     }
-    // getters, comportamentos de domínio
 }
 ```
 
 ### Output port (contrato definido em application)
 ```java
-// application/port/out/ProductRepository.java
 public interface ProductRepository {
     Optional<Product> findById(ProductId id);
     Product save(Product product);
@@ -104,7 +101,6 @@ public interface ProductRepository {
 
 ### Input port
 ```java
-// application/port/in/CreateProductUseCase.java
 public interface CreateProductUseCase {
     ProductResult execute(CreateProductCommand command);
 }
@@ -112,12 +108,11 @@ public interface CreateProductUseCase {
 
 ### Use case (application)
 ```java
-// application/usecase/CreateProductUseCaseImpl.java
 @Component
 @RequiredArgsConstructor
 public class CreateProductUseCaseImpl implements CreateProductUseCase {
 
-    private final ProductRepository repository; // porta de saída — injetada pela infra
+    private final ProductRepository repository;
 
     @Override
     @Transactional
@@ -130,25 +125,22 @@ public class CreateProductUseCaseImpl implements CreateProductUseCase {
 
 ### JPA entity (infrastructure)
 ```java
-// infrastructure/persistence/entity/ProductJpaEntity.java
 @Entity
 @Table(name = "products")
 public class ProductJpaEntity {
     @Id UUID id;
     String name;
     BigDecimal price;
-    // sem lógica de domínio aqui
 }
 ```
 
 ### Repositório JPA implementando a porta
 ```java
-// infrastructure/persistence/repository/ProductRepositoryImpl.java
 @Repository
 @RequiredArgsConstructor
 public class ProductRepositoryImpl implements ProductRepository {
 
-    private final ProductJpaRepository jpa; // Spring Data JPA
+    private final ProductJpaRepository jpa;
     private final ProductPersistenceMapper mapper;
 
     @Override
@@ -165,7 +157,6 @@ public class ProductRepositoryImpl implements ProductRepository {
 
 ### Controller (api)
 ```java
-// api/controller/ProductController.java
 @RestController
 @RequestMapping("/api/v1/products")
 @RequiredArgsConstructor
@@ -339,15 +330,11 @@ class ProductControllerIT {
 ## Build & Run
 
 ```bash
-# Build de todos os módulos
 mvn clean package -DskipTests
 
-# Rodar (a partir do módulo api ou de um módulo boot separado)
 mvn spring-boot:run -pl api
 
-# Testes unitários (rápidos, sem Spring)
 mvn test
 
-# Testes de integração
 mvn verify -P integration-tests
 ```

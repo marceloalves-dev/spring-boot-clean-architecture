@@ -1,6 +1,7 @@
 package com.example.api.exception;
 
 import com.example.application.exception.DuplicateResourceException;
+import com.example.application.exception.InvalidCredentialsException;
 import com.example.application.exception.ResourceNotFoundException;
 import com.example.domain.exception.DomainException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -32,6 +33,13 @@ public class GlobalExceptionHandler {
         var problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "Resource violates a uniqueness or integrity constraint");
         problem.setTitle("Constraint Violation");
+        return problem;
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handleInvalidCredentials(InvalidCredentialsException ex) {
+        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+        problem.setTitle("Invalid Credentials");
         return problem;
     }
 

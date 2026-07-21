@@ -12,14 +12,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ProductJpaRepository extends JpaRepository<ProductJpaEntity, UUID> {
-
     Optional<ProductJpaEntity> findByName(String name);
 
     boolean existsByNameAndIdNot(String name, UUID id);
 
-    // JPQL escrito a mao: filtros opcionais (NULL = ignora o limite) + somente ativos.
-    // A ordenacao e a paginacao (LIMIT/OFFSET) vem do Pageable. O retorno Page<> faz o
-    // Spring Data disparar TAMBEM um count(*) pra preencher totalElements/totalPages.
     @Query("""
             SELECT p FROM ProductJpaEntity p
             WHERE p.active = true

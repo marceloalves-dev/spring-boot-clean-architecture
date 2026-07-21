@@ -2,7 +2,6 @@ spring:
   application:
     name: clean-architecture
 
-  # Conexao com o Postgres do docker-compose (localhost:5433, tudo "cleanarch")
   datasource:
     url: jdbc:postgresql://localhost:5433/cleanarch
     username: cleanarch
@@ -10,21 +9,20 @@ spring:
 
   jpa:
     hibernate:
-      # validate = Hibernate apenas CONFERE se as tabelas batem com as @Entity, sem criar/alterar nada.
-      # Quem cria o schema e o Flyway. (Opcoes: none | validate | update | create | create-drop)
       ddl-auto: validate
-    # Mostra o SQL gerado no console (util pra aprender; em prod normalmente off)
     show-sql: true
     properties:
       hibernate:
         format_sql: true
 
-  # Flyway roda as migrations (db/migration) no startup, ANTES do Hibernate validar.
-  # As migrations vivem no modulo infrastructure (que entra no classpath em runtime).
   flyway:
     enabled: true
 
-# Log do SQL com parametros vinculados (so pra estudo)
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-please-override-with-env-var-in-production}
+    expiration: ${JWT_EXPIRATION:3600}
+
 logging:
   level:
     org.hibernate.SQL: debug

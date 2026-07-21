@@ -16,7 +16,6 @@
 	<properties>
 		<java.version>21</java.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<!-- Override do Lombok gerenciado pelo Spring Boot (1.18.38) -> versao com suporte a JDK 25 -->
 		<lombok.version>1.18.46</lombok.version>
 	</properties>
 	<modules>
@@ -47,8 +46,6 @@
 
 	<build>
 		<plugins>
-			<!-- JDK 25+ nao roda mais o processador do Lombok so por estar no classpath:
-			     precisa registra-lo explicitamente como annotation processor. Herdado por todos os modulos. -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
@@ -62,14 +59,10 @@
 					</annotationProcessorPaths>
 				</configuration>
 			</plugin>
-			<!-- Failsafe: roda os testes de integracao (*IT) nas fases integration-test/verify.
-			     Separado do Surefire (que roda *Test no `mvn test`). Versao gerenciada pelo Spring Boot parent. -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-failsafe-plugin</artifactId>
 				<configuration>
-					<!-- Docker Engine 29 exige MinAPI >= 1.40; o docker-java (Testcontainers) fixa
-					     uma versao antiga e leva 400. Travar numa versao suportada resolve. -->
 					<argLine>-Dapi.version=1.43</argLine>
 				</configuration>
 				<executions>

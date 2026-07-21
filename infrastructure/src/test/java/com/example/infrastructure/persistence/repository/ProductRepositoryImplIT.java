@@ -20,12 +20,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Testcontainers
 @DisplayName("ProductRepositoryImpl (integracao com Postgres real)")
 class ProductRepositoryImplIT {
-
-    // Testcontainers sobe um Postgres descartavel so para este teste (isolado do docker-compose de dev).
     @Container
     static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16");
 
-    // Injeta a url/usuario/senha do container nas properties do Spring ANTES do contexto subir.
     @DynamicPropertySource
     static void datasourceProps(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
@@ -33,7 +30,6 @@ class ProductRepositoryImplIT {
         registry.add("spring.datasource.password", postgres::getPassword);
     }
 
-    // Injetamos a PORTA, nao a impl. Em runtime o Spring entrega o ProductRepositoryImpl.
     @Autowired
     ProductRepository repository;
 

@@ -13,6 +13,7 @@ import com.example.application.port.in.FindProductUseCase;
 import com.example.application.port.in.ListProductsUseCase;
 import com.example.application.port.in.UpdateProductUseCase;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,8 +28,8 @@ import java.util.UUID;
 @RequestMapping("/api/v1/products")
 @RequiredArgsConstructor
 @Tag(name = "Products", description = "Create, query, update and soft-delete products")
+@SecurityRequirement(name = "bearer-jwt")
 public class ProductController {
-
     private final CreateProductUseCase createProductUseCase;
     private final FindProductUseCase findProductUseCase;
     private final ListProductsUseCase listProductsUseCase;

@@ -15,24 +15,20 @@
     <description>Casos de uso e portas (in/out)</description>
 
     <dependencies>
-        <!-- Regra de dependencia: application CONHECE o domain -->
         <dependency>
             <groupId>com.example</groupId>
             <artifactId>domain</artifactId>
         </dependency>
 
-        <!-- So a parte do Spring de injecao de dependencia (@Component) -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
         </dependency>
-        <!-- @Transactional vive aqui (spring-context sozinho NAO tem) -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-tx</artifactId>
         </dependency>
 
-        <!-- Lombok: @RequiredArgsConstructor. optional=true nao vaza pros outros modulos -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>

@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional
 public class CreateProductUseCaseImpl implements CreateProductUseCase {
-
     private final ProductRepository repository;
 
     @Override
@@ -24,10 +23,9 @@ public class CreateProductUseCaseImpl implements CreateProductUseCase {
         if (existing.isPresent()) {
             var product = existing.get();
             if (product.isActive()) {
-                // ja existe um produto ATIVO com esse nome -> duplicado de verdade
                 throw new DuplicateResourceException("Product already exists: " + command.name());
             }
-            // existe mas estava deletado (soft delete) -> revive: reativa e atualiza o preco
+
             product.activate();
             product.changePrice(command.price());
             return ProductResult.from(repository.save(product));
